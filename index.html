@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Educational Keylogger Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50 0%, #1a1a2e 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .warning {
+            background: #ff6b6b;
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .warning h2 {
+            margin-bottom: 10px;
+        }
+
+        .warning p {
+            font-size: 14px;
+        }
+
+        .main-content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            opacity: 0.9;
+        }
+
+        .btn-start {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-stop {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-clear {
+            background: #ffc107;
+            color: #333;
+        }
+
+        .btn-download {
+            background: #007bff;
+            color: white;
+        }
+
+        .status {
+            text-align: center;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-inactive {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .test-area {
+            margin-bottom: 30px;
+        }
+
+        .test-area label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+
+        .test-input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: monospace;
+        }
+
+        .test-input:focus {
+            outline: none;
+            border-color: #007bff;
+        }
+
+        .keystroke-display {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .keystroke-display h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .keystroke-log {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Consolas', monospace;
+            font-size: 14px;
+            height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .keystroke-count {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #666;
+            text-align: right;
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e8f4f8;
+            border-left: 4px solid #007bff;
+            border-radius: 10px;
+        }
+
+        .info h4 {
+            color: #0056b3;
+            margin-bottom: 10px;
+        }
+
+        .info p {
+            font-size: 14px;
+            color: #0056b3;
+            margin: 5px 0;
+        }
+
+        .special-key {
+            background: #e9ecef;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+            }
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="warning">
+            <h2>⚠️ EDUCATIONAL PURPOSE ONLY ⚠️</h2>
+            <p>This tool is for learning about cybersecurity and keylogging mechanisms.
+            Only use on your own computer. Unauthorized use is ILLEGAL.</p>
+        </div>
+
+        <div class="main-content">
+            <h1>⌨️ Educational Keylogger Demo</h1>
+            <p class="subtitle">Learn how keystroke logging works (Educational Only)</p>
+
+            <div class="controls">
+                <button class="btn btn-start" onclick="startLogging()">▶ Start Logging</button>
+                <button class="btn btn-stop" onclick="stopLogging()">⏹️ Stop Logging</button>
+                <button class="btn btn-clear" onclick="clearLog()">🗑️ Clear Log</button>
+                <button class="btn btn-download" onclick="downloadLog()">💾 Download Log File</button>
+            </div>
+
+            <div id="status" class="status status-inactive">
+                ⚪ Status: INACTIVE - Click "Start Logging" to begin
+            </div>
+
+            <div class="test-area">
+                <label>📝 Test Typing Area (Type here to test):</label>
+                <input type="text" id="testInput" class="test-input" placeholder="Type anything here to test the keylogger..." disabled>
+            </div>
+
+            <div class="keystroke-display">
+                <h3>📋 Keystroke Log:</h3>
+                <div id="keystrokeLog" class="keystroke-log">
+                    [Log will appear here when started]
+                </div>
+                <div class="keystroke-count" id="keystrokeCount">
+                    Keys logged: 0
+                </div>
+            </div>
+
+            <div class="info">
+                <h4>📖 How This Works (Educational):</h4>
+                <p>• This keylogger captures every key you press in the test area</p>
+                <p>• Special keys like Enter, Space, Backspace are shown as <span class="special-key">[ENTER]</span>, <span class="special-key">[SPACE]</span>, <span class="special-key">[BACKSPACE]</span></p>
+                <p>• All keystrokes are displayed in real-time in the log above</p>
+                <p>• You can download the log as a .txt file</p>
+                <p>• <strong>Remember:</strong> This only works on YOUR computer in YOUR browser</p>
+                <p>• <strong>Legal:</strong> Using this on others without permission is a crime</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isLogging = false;
+        let keystrokeBuffer = '';
+        let keyCount = 0;
+
+        const testInput = document.getElementById('testInput');
+        const keystrokeLogDiv = document.getElementById('keystrokeLog');
+        const keystrokeCountSpan = document.getElementById('keystrokeCount');
+        const statusDiv = document.getElementById('status');
+
+        function startLogging() {
+            if (isLogging) {
+                alert('Keylogger is already running!');
+                return;
+            }
+            
+            isLogging = true;
+            testInput.disabled = false;
+            testInput.value = '';
+            testInput.focus();
+            
+            statusDiv.className = 'status status-active';
+            statusDiv.innerHTML = '🟢 Status: ACTIVE - Logging keystrokes in the test area above';
+            
+            keystrokeLogDiv.innerHTML = '🟢 Keylogger started at: ' + new Date().toLocaleString() + '\n' + '-' .repeat(50) + '\n\n';
+            keystrokeBuffer = keystrokeLogDiv.innerHTML;
+            keyCount = 0;
+            updateKeyCount();
+            
+            console.log('Keylogger started - Educational purpose only');
+        }
+
+        function stopLogging() {
+            if (!isLogging) {
+                alert('Keylogger is not running!');
+                return;
+            }
+            
+            isLogging = false;
+            testInput.disabled = true;
+            
+            statusDiv.className = 'status status-inactive';
+            statusDiv.innerHTML = '🔴 Status: STOPPED - Click "Start Logging" to begin again';
+            
+            addToLog('\n' + '-' .repeat(50) + '\n🛑 Keylogger stopped at: ' + new Date().toLocaleString() + '\n');
+            
+            console.log('Keylogger stopped');
+        }
+
+        function clearLog() {
+            if (confirm('Are you sure you want to clear the log?')) {
+                keystrokeLogDiv.innerHTML = '🗑️ Log cleared at: ' + new Date().toLocaleString() + '\n' + '-' .repeat(50) + '\n\n';
+                keystrokeBuffer = keystrokeLogDiv.innerHTML;
+                keyCount = 0;
+                updateKeyCount();
+                
+                if (!isLogging) {
+                    addToLog('[Keylogger is stopped. Click "Start Logging" to begin]');
+                }
+            }
+        }
+
+        function downloadLog() {
+            const logContent = keystrokeLogDiv.innerText;
+            const blob = new Blob([logContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const timestamp = new Date().toISOString().slice(0, 19).replace(/:/g, '-');
+            a.href = url;
+            a.download = `keystroke_log_${timestamp}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            addToLog('\n📁 Log file downloaded at: ' + new Date().toLocaleString() + '\n');
+        }
+
+        function addToLog(text) {
+            keystrokeLogDiv.innerHTML += text;
+            keystrokeLogDiv.scrollTop = keystrokeLogDiv.scrollHeight;
+            keystrokeBuffer = keystrokeLogDiv.innerHTML;
+        }
+
+        function updateKeyCount() {
+            keystrokeCountSpan.textContent = `Keys logged: ${keyCount}`;
+        }
+
+        function logKey(event) {
+            if (!isLogging) return;
+            
+            let key = event.key;
+            let displayKey = key;
+            
+            if (key === 'Enter') {
+                displayKey = '[ENTER]\n';
+                keyCount++;
+            } else if (key === ' ') {
+                displayKey = '[SPACE] ';
+                keyCount++;
+            } else if (key === 'Backspace') {
+                displayKey = '[BACKSPACE]';
+                keyCount++;
+            } else if (key === 'Tab') {
+                displayKey = '[TAB]    ';
+                keyCount++;
+            } else if (key === 'Escape') {
+                displayKey = '[ESC]';
+                keyCount++;
+            } else if (key === 'ArrowUp') {
+                displayKey = '[UP]';
+                keyCount++;
+            } else if (key === 'ArrowDown') {
+                displayKey = '[DOWN]';
+                keyCount++;
+            } else if (key === 'ArrowLeft') {
+                displayKey = '[LEFT]';
+                keyCount++;
+            } else if (key === 'ArrowRight') {
+                displayKey = '[RIGHT]';
+                keyCount++;
+            } else if (key === 'Control' || key === 'Alt' || key === 'Meta') {
+
+                return;
+            } else if (key === 'Shift') {
+                return;
+            } else if (key === 'CapsLock') {
+                displayKey = '[CAPSLOCK]';
+                keyCount++;
+            } else {
+  
+                keyCount++;
+            }
+            
+            if (keyCount % 20 === 0 && keyCount > 0) {
+                addToLog(`\n[${new Date().toLocaleTimeString()}] `);
+            }
+            
+            addToLog(displayKey);
+            updateKeyCount();
+            
+            if (key === 'Enter') {
+                event.preventDefault();
+            }
+        }
+
+        testInput.addEventListener('keydown', logKey);
+        
+        testInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+            }
+        });
+        
+        window.addEventListener('load', function() {
+            addToLog('📖 Educational Keylogger Demo Loaded\n');
+            addToLog('⚠️ For educational purposes only. Use only on your own computer.\n\n');
+            addToLog('Click "Start Logging" to begin.\n');
+        });
+    </script>
+</body>
+</html>
